@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Lamp</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .lamp-container {
+            position: relative;
+            transform: scale(1.2);
+        }
+
+        /* Lamp Base */
+        .lamp-base {
+            width: 120px;
+            height: 30px;
+            background: linear-gradient(45deg, #4a4a4a, #2d2d2d);
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Lamp Stand */
+        .lamp-stand {
+            width: 8px;
+            height: 200px;
+            background: linear-gradient(45deg, #666, #333);
+            margin: 0 auto;
+            position: relative;
+            border-radius: 4px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+        }
+
+        /* Lamp Shade */
+        .lamp-shade {
+            width: 180px;
+            height: 100px;
+            background: linear-gradient(45deg, #8B4513, #A0522D);
+            border-radius: 90px 90px 20px 20px;
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+            border: 3px solid #654321;
+        }
+
+        /* Light Bulb */
+        .bulb {
+            width: 60px;
+            height: 80px;
+            background: #f0f0f0;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .bulb.on {
+            background: radial-gradient(circle, #fff59d, #ffeb3b);
+            box-shadow: 
+                0 0 30px rgba(255,235,59,0.8),
+                0 0 60px rgba(255,235,59,0.6),
+                0 0 90px rgba(255,235,59,0.4);
+        }
+
+        /* Bulb Base */
+        .bulb-base {
+            width: 40px;
+            height: 15px;
+            background: linear-gradient(45deg, #c0c0c0, #a0a0a0);
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 5px;
+        }
+
+        /* Pull Chain */
+        .chain-container {
+            position: absolute;
+            right: -30px;
+            top: -40px;
+            cursor: pointer;
+        }
+
+        .chain {
+            width: 3px;
+            height: 80px;
+            background: linear-gradient(to bottom, #c0c0c0, #808080);
+            position: relative;
+            border-radius: 2px;
+        }
+
+        .chain::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -2px;
+            width: 7px;
+            height: 7px;
+            background: #c0c0c0;
+            border-radius: 50%;
+            box-shadow: 0 10px 0 #c0c0c0, 0 20px 0 #c0c0c0, 0 30px 0 #c0c0c0, 0 40px 0 #c0c0c0, 0 50px 0 #c0c0c0, 0 60px 0 #c0c0c0, 0 70px 0 #c0c0c0;
+        }
+
+        .chain-pull {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #d4af37, #b8860b);
+            border-radius: 50%;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+
+        .chain-pull:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+
+        .chain-pull:active {
+            transform: translateX(-50%) translateY(10px);
+        }
+
+        .chain-pull.pulled {
+            transform: translateX(-50%) translateY(15px);
+            transition: transform 0.2s ease;
+        }
+
+        /* Room lighting effect */
+        .room-light {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 30%, rgba(255,235,59,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .room-light.on {
+            opacity: 1;
+        }
+
+        /* Status indicator */
+        .status {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .status.on {
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255,235,59,0.8);
+        }
+
+        /* Click instruction */
+        .instruction {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.8);
+            font-size: 16px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .lamp-container {
+                transform: scale(0.8);
+            }
+            
+            .instruction {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="room-light" id="roomLight"></div>
+    
+    <div class="status" id="status">LAMP OFF</div>
+    
+    <div class="lamp-container">
+        <div class="lamp-base"></div>
+        <div class="lamp-stand">
+            <div class="lamp-shade">
+                <div class="bulb" id="bulb">
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <div class="chain-container" id="chainSwitch">
+                <div class="chain"></div>
+                <div class="chain-pull"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="instruction">
+        Click the chain to turn the lamp on/off
+    </div>
+
+    <script>
+        let isLampOn = false;
+        const bulb = document.getElementById('bulb');
+        const chainSwitch = document.getElementById('chainSwitch');
+        const status = document.getElementById('status');
+        const roomLight = document.getElementById('roomLight');
+
+        // Sound effect simulation (visual feedback)
+        function createClickEffect() {
+            const effect = document.createElement('div');
+            effect.style.cssText = `
+                position: absolute;
+                width: 40px;
+                height: 40px;
+                border: 2px solid #ffeb3b;
+                border-radius: 50%;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                animation: clickEffect 0.3s ease-out;
+                pointer-events: none;
+            `;
+            
+            const keyframes = `
+                @keyframes clickEffect {
+                    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+                    100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+                }
+            `;
+            
+            if (!document.querySelector('style[data-click-effect]')) {
+                const style = document.createElement('style');
+                style.setAttribute('data-click-effect', '');
+                style.textContent = keyframes;
+                document.head.appendChild(style);
+            }
+            
+            chainSwitch.appendChild(effect);
+            
+            setTimeout(() => {
+                effect.remove();
+            }, 300);
+        }
+
+        chainSwitch.addEventListener('click', function() {
+            createClickEffect();
+            
+            isLampOn = !isLampOn;
+            
+            if (isLampOn) {
+                bulb.classList.add('on');
+                status.textContent = 'LAMP ON';
+                status.classList.add('on');
+                roomLight.classList.add('on');
+                document.body.style.background = 'linear-gradient(135deg, #2c1810, #3d2817)';
+            } else {
+                bulb.classList.remove('on');
+                status.textContent = 'LAMP OFF';
+                status.classList.remove('on');
+                roomLight.classList.remove('on');
+                document.body.style.background = 'linear-gradient(135deg, #1e3c72, #2a5298)';
+            }
+        });
+
+        // Add hover effect to chain
+        chainSwitch.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+        });
+
+        chainSwitch.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    </script>
+</body>
+</html>
